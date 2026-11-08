@@ -3,8 +3,9 @@
 Uses ``google-auth-oauthlib``'s ``InstalledAppFlow`` to drive a desktop OAuth
 flow against the ``credentials.json`` file at the repo root. Tokens persist in
 ``data/token.json`` (inside the repo, gitignored) so subsequent runs don't
-require browser interaction (until the refresh token expires — 7 days, since
-the OAuth project stays in Google's "Testing" mode).
+require browser interaction. The refresh token has not expired in practice
+(173 M2 jobs, May–Nov 2026, no re-auth); it stops working only when the
+grant is revoked.
 
 Mirrors the giftlist TS implementation's flag set: ``access_type=offline``,
 ``prompt=consent``, ``include_granted_scopes=True``.
@@ -248,8 +249,8 @@ def get_credentials(
             _save_token(creds, token_path)
             return creds
         except Exception as exc:
-            # Refresh can fail for several reasons: 7-day Testing-mode TTL,
-            # revoked grant, network outage, clock skew.
+            # Refresh can fail for several reasons: revoked grant (e.g. app
+            # access removed in the Google account), network outage, clock skew.
             if not interactive:
                 raise AuthRequired(
                     f"token refresh failed ({type(exc).__name__}: {exc})"

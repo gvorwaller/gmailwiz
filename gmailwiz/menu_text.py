@@ -85,11 +85,11 @@ MENU_OPTIONS: tuple[MenuOption, ...] = (
     MenuOption(
         key="5",
         label="Re-authenticate with Google",
-        summary="Refresh the OAuth token (needed every 7 days).",
+        summary="Sign in again if Google access was revoked.",
         detail=(
             "Opens a browser window so you can sign in to Google again and "
-            "regenerate the OAuth refresh token. Required roughly every 7 days "
-            "because the OAuth project is in Google's Testing mode."
+            "regenerate the OAuth refresh token. Only needed if Google access "
+            "was revoked; the token otherwise renews itself."
         ),
     ),
     MenuOption(

@@ -110,4 +110,4 @@ Files:
 
 - **Scope**: lean fun project, easy to extend later. No rules engine, no calendar integration, no scheduling in Phases 1-3. Revisit after Phase 3 ships and you've used it for a few weeks.
 - **Storage**: SQLite from day one at `data/db/state.db` (inside the repo, gitignored). stdlib `sqlite3`, no ORM.
-- **Schedule**: interactive only. The 7-day OAuth Testing-mode token expiry makes unattended runs fragile; revisit after Phase 3 stabilizes.
+- **Schedule**: started interactive-only. Since 2026-05-16 a Drafts-triggered service on M2 runs it on demand; the token has proved stable (no expiry in 173 jobs), so re-auth is needed only after a revocation.

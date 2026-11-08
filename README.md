@@ -34,7 +34,7 @@ export ANTHROPIC_API_KEY=sk-ant-...           # also add to your shell rc
 python -m gmailwiz                            # interactive menu
 ```
 
-First run opens a browser for OAuth consent and persists `data/token.json`. Subsequent runs are non-interactive until the token expires (~7 days; see Token rotation below).
+First run opens a browser for OAuth consent and persists `data/token.json`. Subsequent runs are non-interactive; the token renews itself (see Re-authenticating below).
 
 ## Interactive menu
 
@@ -45,7 +45,7 @@ First run opens a browser for OAuth consent and persists `data/token.json`. Subs
 2. Preview a labeling run            — See what would be labeled.
 3. Apply a previewed labeling run    — Pick by date and apply.
 4. Undo a previous run               — Reverse a label or archive run.
-5. Re-authenticate with Google       — Refresh the OAuth token (weekly).
+5. Re-authenticate with Google       — Sign in again if Google access was revoked.
 6. Preview an archive run            — From a previous label run.
 7. Apply a previewed archive run     — Pick by date and apply.
 8. Run full cycle                    — Report → label all 4 → archive all 4. One shot.
@@ -136,20 +136,22 @@ The script refuses on a dirty working tree or when local HEAD ≠ origin/main ex
 
 All state lives inside the repo at `data/` (gitignored):
 
-- `data/token.json` — OAuth refresh token (regenerated weekly; see Token rotation)
+- `data/token.json` — OAuth refresh token (see Re-authenticating)
 - `data/db/state.db` — sender classifications, run history, audit log (every label add / archive recorded for undo)
 - `data/db/trigger_jobs.db` — only on the M2 box; one row per `POST /run`
 
-## Token rotation
+## Re-authenticating
 
-Google's "Testing"-mode OAuth refresh tokens expire after 7 days. Weekly:
+The sign-in does not expire on a schedule. The M2 trigger ran 173 jobs from 2026-05-15 to 2026-11-07 with no re-auth, despite the earlier Testing-mode assumption of a 7-day expiry. A re-auth is needed only when the grant is revoked. The common way that happens: removing app access in the Google account (Security → Third-party access). gmailwiz shares the `gaylonphotos` Google Cloud project with giftlist, so Google lists them as one app, and removing either one revokes both (2026-11-07).
+
+To sign in again:
 
 ```bash
 python -m gmailwiz           # → menu option 5 → confirm browser
 scp data/token.json Mprd:~/gmailwiz/data/token.json    # if running the M2 trigger
 ```
 
-The trigger service's `/ready` endpoint returns 503 with `headless_auth.ok=false` when the token is expired/non-refreshable, and any Drafts-triggered run will land as `auth_required` in `/jobs/{id}` with a Telegram nudge.
+The trigger service's `/ready` endpoint returns 503 with `headless_auth.ok=false` when the token can't be refreshed (revoked), and any Drafts-triggered run will land as `auth_required` in `/jobs/{id}` with a Telegram nudge.
 
 ## Testing
 

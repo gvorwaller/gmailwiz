@@ -38,7 +38,7 @@ When diagnosing errors, follow this methodology instead of guessing:
 
 ### Local CLI, Self-Use Only
 - Runs on Gaylon's Mac against his personal Gmail account. No deployed instances, no other users.
-- Google Cloud project stays in **OAuth Testing mode** — no app verification needed. Refresh tokens in Testing mode expire after **7 days**; re-running the auth flow regenerates them. Tolerable for self-use.
+- No Google app verification needed for self-use. Refresh tokens have **not** expired in practice (173 M2 trigger jobs, 2026-05-15 → 2026-11-07, no re-auth); re-auth only after a revocation. **Never "Remove access" for this app in the Google account** — it shares the `gaylonphotos` project with giftlist, so that revokes both (2026-11-07).
 - No CI, no servers, no PM2, no Nginx, no Cloudflare. A `python -m gmailwiz` invocation on a laptop is the entire runtime.
 
 ### OAuth Credentials Are Never Committed

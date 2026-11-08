@@ -25,8 +25,8 @@ on completion.
    scp ~/gmailwiz/credentials.json Mprd:~/gmailwiz/credentials.json
    ```
 
-3. **Copy the token from M4** (must do this every ~6 days; see Token
-   rotation below):
+3. **Copy the token from M4** (again only after a re-auth; see
+   Re-authenticating below):
    ```bash
    scp ~/gmailwiz/data/token.json Mprd:~/gmailwiz/data/token.json
    ```
@@ -122,9 +122,11 @@ curl -fsS https://gmailwiz.gaylon.photos/health
 > that is a TODO once we've watched the service run for a few weeks
 > and trust the "no surprise downtime mid-deploy" assumption.
 
-## Token rotation (~weekly)
+## Re-authenticating (only when revoked)
 
-Google's Testing-mode refresh tokens expire after 7 days. Workflow:
+The sign-in does not expire on a schedule. The M2 trigger ran 173 jobs from 2026-05-15 to 2026-11-07 with no re-auth, despite the earlier Testing-mode assumption of a 7-day expiry. A re-auth is needed only when the grant is revoked. The common way that happens: removing app access in the Google account (Security → Third-party access). gmailwiz shares the `gaylonphotos` Google Cloud project with giftlist, so Google lists them as one app, and removing either one revokes both (2026-11-07).
+
+Workflow:
 
 ```bash
 # On M4 (the only machine with a browser session):
@@ -134,7 +136,7 @@ scp ~/gmailwiz/data/token.json Mprd:~/gmailwiz/data/token.json
 curl -fsS https://gmailwiz.gaylon.photos/ready | python3 -m json.tool
 ```
 
-If a Drafts trigger fires with a stale token, the worker thread will
+If a Drafts trigger fires with a revoked token, the worker thread will
 mark the job `auth_required` and Telegram fires with the message
 "auth_required on M4 (menu 5)". The run does nothing else.
 
@@ -171,7 +173,7 @@ ssh Mprd sqlite3 ~/gmailwiz/data/db/state.db \
 
 | Symptom | Likely cause |
 | --- | --- |
-| `/health` returns 200 but `/ready` is 503 with `headless_auth.ok=false` | Token expired. Re-auth on M4 + scp token. |
+| `/health` returns 200 but `/ready` is 503 with `headless_auth.ok=false` | Google access revoked (e.g. app access removed in the Google account — that also hits giftlist). Re-auth on M4 + scp token. |
 | `/health` returns 200 but `/ready` is 503 with `anthropic_api_key.ok=false` | `.env` missing the key, or launchd didn't reload after edit. `launchctl kickstart -k ...`. |
 | Drafts says "Bearer token rejected" | `gmailwiz-trigger` credential's `token` field doesn't match `GMAILWIZ_TRIGGER_TOKEN` on M2. |
 | Drafts says "gmailwiz busy (job ...)" | Previous run is still in flight. Wait ~1 min and re-tap. |
