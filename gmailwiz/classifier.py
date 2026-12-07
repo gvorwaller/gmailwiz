@@ -40,7 +40,7 @@ PROMPT_VERSION = "p1-2026-04-28"
 # so an alias drift won't cause stale-cache bugs. If Phase 2 ever needs
 # strict reproducibility of cached classifications, swap to a dated snapshot
 # and bump `PROMPT_VERSION` to force re-classification.
-DEFAULT_MODEL = "claude-sonnet-4-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 
 # How long a cached classification is considered fresh before we re-classify.
 CACHE_TTL_DAYS = 30
@@ -286,7 +286,11 @@ def _call_anthropic(client: Any, *, model: str, prompt: str) -> Any:
     return client.messages.create(
         model=model,
         max_tokens=MAX_OUTPUT_TOKENS_PER_BATCH,
-        temperature=0,
+        # Sonnet 5.5 rejects non-default sampling (temperature=0 is a 400) and
+        # thinks by default; between_tools is its lowest thinking setting,
+        # matching the old no-thinking classification call. Claude Sonnet 4.5
+        # was retired 2026-11-30.
+        thinking={"type": "between_tools"},
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": prompt}],
     )
